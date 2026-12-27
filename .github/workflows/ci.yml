@@ -19,3 +19,38 @@ jobs:
           cache: maven
       - name: Сборка и тесты
         run: mvn -B verify
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v7
+      - name: Запуск в Docker Compose
+        run: |
+          sed -E "s/^([A-Z_]*PASSWORD)=$/\1=ci-only-password/" .env.example > .env
+          docker compose up --build -d
+          for attempt in $(seq 1 60); do
+            curl -fs http://localhost:8080/actuator/health && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Вход и роли
+        run: |
+          # Входит под логином $1 и печатает код ответа страницы администратора.
+          admin_page_status() {
+            local jar token
+            jar=$(mktemp)
+            token=$(curl -fs -c "$jar" http://localhost:8080/login | grep -oP 'name="_csrf"[^>]*value="\K[^"]+')
+            curl -fs -o /dev/null -b "$jar" -c "$jar" http://localhost:8080/login \
+              --data-urlencode "username=$1" --data-urlencode "password=ci-only-password" \
+              --data-urlencode "_csrf=$token"
+            curl -s -o /dev/null -w '%{http_code}' -b "$jar" http://localhost:8080/admin
+          }
+          admin=$(admin_page_status admin)
+          dispatcher=$(admin_page_status dispatcher)
+          echo "Страница администратора: admin $admin, dispatcher $dispatcher"
+          test "$admin" = 200
+          test "$dispatcher" = 403
+      - name: Журнал приложения при ошибке
+        if: failure()
+        run: docker compose logs --tail 100

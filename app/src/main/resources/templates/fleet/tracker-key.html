@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ключ трекера')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('trackers')}"></header>
+<main class="content content-narrow">
+    <h1>Ключ трекера <span th:text="${issued.tracker().serialNumber()}">SN-1</span></h1>
+    <section class="card">
+        <p class="message message-warning">Запишите ключ сейчас. Больше система его не покажет.</p>
+        <code class="secret" th:text="${issued.key()}">agt_…</code>
+        <p class="muted">Если ключ потеряется, выдайте новый: старый перестанет работать.</p>
+        <a class="button" th:href="@{/trackers}">Ключ записан</a>
+    </section>
+</main>
+</body>
+</html>

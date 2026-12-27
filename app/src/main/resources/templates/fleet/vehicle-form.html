@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:with="title=${vehicleId == null ? 'Новая машина' : 'Изменить машину'}">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('vehicles')}"></header>
+<main class="content content-narrow">
+    <h1 th:text="${title}">Новая машина</h1>
+    <form class="card" th:object="${form}" method="post"
+          th:action="${vehicleId == null} ? @{/vehicles} : @{/vehicles/{id}(id=${vehicleId})}">
+        <p th:each="problem : ${#fields.globalErrors()}" th:text="${problem}" class="message message-error" role="alert"></p>
+
+        <label for="name">Название</label>
+        <input id="name" th:field="*{name}" maxlength="100" placeholder="Трактор № 1" required>
+        <p class="field-error" th:errors="*{name}"></p>
+
+        <label for="type">Тип</label>
+        <select id="type" th:field="*{type}" required>
+            <option value="">Выберите тип</option>
+            <option th:each="item : ${types}" th:value="${item}" th:text="${item.title}">Трактор</option>
+        </select>
+        <p class="field-error" th:errors="*{type}"></p>
+
+        <label for="plateNumber">Госномер</label>
+        <input id="plateNumber" th:field="*{plateNumber}" maxlength="20" placeholder="01KG001AAA" required>
+        <p class="field-error" th:errors="*{plateNumber}"></p>
+
+        <label for="speedLimitKmh">Лимит скорости, км/ч</label>
+        <input id="speedLimitKmh" th:field="*{speedLimitKmh}" type="number" min="5" max="120" required>
+        <p class="field-error" th:errors="*{speedLimitKmh}"></p>
+
+        <div class="form-actions">
+            <button class="button" type="submit">Сохранить</button>
+            <a class="button button-quiet" th:href="@{/vehicles}">Отмена</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

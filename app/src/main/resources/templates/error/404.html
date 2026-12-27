@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Не найдено')}">
+    <link rel="stylesheet" href="../../static/css/app.css">
+</head>
+<body class="login-page">
+<main class="card login-card">
+    <h1>Не найдено</h1>
+    <p class="muted">Такой страницы или записи нет.</p>
+    <a class="button" th:href="@{/}">Вернуться на карту</a>
+</main>
+</body>
+</html>

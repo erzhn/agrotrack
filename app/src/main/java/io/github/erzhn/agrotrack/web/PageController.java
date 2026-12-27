@@ -15,9 +15,4 @@ class PageController {
     String map() {
         return "map";
     }
-
-    @GetMapping("/admin")
-    String admin() {
-        return "admin";
-    }
 }

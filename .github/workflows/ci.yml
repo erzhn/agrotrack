@@ -36,7 +36,7 @@ jobs:
           exit 1
       - name: Вход и роли
         run: |
-          # Входит под логином $1 и печатает код ответа страницы администратора.
+          # Входит под логином $1 и печатает код ответа страницы «Новая машина»: она только для администратора.
           admin_page_status() {
             local jar token
             jar=$(mktemp)
@@ -44,11 +44,11 @@ jobs:
             curl -fs -o /dev/null -b "$jar" -c "$jar" http://localhost:8080/login \
               --data-urlencode "username=$1" --data-urlencode "password=ci-only-password" \
               --data-urlencode "_csrf=$token"
-            curl -s -o /dev/null -w '%{http_code}' -b "$jar" http://localhost:8080/admin
+            curl -s -o /dev/null -w '%{http_code}' -b "$jar" http://localhost:8080/vehicles/new
           }
           admin=$(admin_page_status admin)
           dispatcher=$(admin_page_status dispatcher)
-          echo "Страница администратора: admin $admin, dispatcher $dispatcher"
+          echo "Страница «Новая машина»: admin $admin, dispatcher $dispatcher"
           test "$admin" = 200
           test "$dispatcher" = 403
       - name: Журнал приложения при ошибке

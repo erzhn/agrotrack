@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Новый трекер')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('trackers')}"></header>
+<main class="content content-narrow">
+    <h1>Новый трекер</h1>
+    <form class="card" th:object="${form}" th:action="@{/trackers}" method="post">
+        <label for="serialNumber">Серийный номер</label>
+        <input id="serialNumber" th:field="*{serialNumber}" maxlength="50" required>
+        <p class="field-error" th:errors="*{serialNumber}"></p>
+
+        <label for="vehicleId">Машина</label>
+        <select id="vehicleId" th:field="*{vehicleId}">
+            <option value="">Привязать позже</option>
+            <option th:each="vehicle : ${freeVehicles}" th:value="${vehicle.id()}"
+                    th:text="|${vehicle.name()}, ${vehicle.plateNumber()}|">Трактор 1</option>
+        </select>
+        <p class="field-error" th:errors="*{vehicleId}"></p>
+
+        <div class="form-actions">
+            <button class="button" type="submit">Создать и показать ключ</button>
+            <a class="button button-quiet" th:href="@{/trackers}">Отмена</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

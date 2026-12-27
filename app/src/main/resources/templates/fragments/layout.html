@@ -11,8 +11,8 @@
     <a class="brand" th:href="@{/}">AgroTrack</a>
     <nav class="nav" aria-label="Разделы">
         <a th:href="@{/}" th:aria-current="${active == 'map'} ? 'page'">Карта</a>
-        <a th:if="${currentUser.admin()}" th:href="@{/admin}"
-           th:aria-current="${active == 'admin'} ? 'page'">Администрирование</a>
+        <a th:href="@{/vehicles}" th:aria-current="${active == 'vehicles'} ? 'page'">Техника</a>
+        <a th:href="@{/trackers}" th:aria-current="${active == 'trackers'} ? 'page'">Трекеры</a>
     </nav>
     <div class="account">
         <span><b th:text="${currentUser.login()}">admin</b>
@@ -22,5 +22,9 @@
         </form>
     </div>
 </header>
+<div th:fragment="messages">
+    <p th:if="${message}" th:text="${message}" class="message message-ok" role="status">Готово</p>
+    <p th:if="${error}" th:text="${error}" class="message message-error" role="alert">Ошибка</p>
+</div>
 </body>
 </html>

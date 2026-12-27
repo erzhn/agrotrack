@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Трекеры')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('trackers')}"></header>
+<main class="content">
+    <div class="title-row">
+        <h1>Трекеры</h1>
+        <a th:if="${currentUser.admin()}" class="button" th:href="@{/trackers/new}">Добавить трекер</a>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card" th:if="${#lists.isEmpty(trackers)}">
+        <h2>Трекеров пока нет</h2>
+        <p class="muted" th:if="${currentUser.admin()}">Добавьте трекер, чтобы получить для него ключ.</p>
+    </section>
+
+    <div class="table-box" th:unless="${#lists.isEmpty(trackers)}">
+        <table>
+            <thead>
+            <tr>
+                <th>Серийный номер</th>
+                <th>Машина</th>
+                <th>Состояние</th>
+                <th th:if="${currentUser.admin()}"><span class="visually-hidden">Действия</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="tracker : ${trackers}">
+                <td th:text="${tracker.serialNumber()}">SN-1</td>
+                <td>
+                    <span th:text="${tracker.vehicleName()} ?: 'Не привязан'">Трактор 1</span>
+                    <th:block th:if="${currentUser.admin()}">
+                        <form class="inline-form" th:if="${tracker.vehicleId() != null}" method="post"
+                              th:action="@{/trackers/{id}/vehicle(id=${tracker.id()})}">
+                            <button class="link-button" type="submit">Отвязать</button>
+                        </form>
+                        <form class="inline-form" method="post"
+                              th:if="${tracker.vehicleId() == null and !#lists.isEmpty(freeVehicles)}"
+                              th:action="@{/trackers/{id}/vehicle(id=${tracker.id()})}">
+                            <select name="vehicleId" aria-label="Машина" required>
+                                <option value="">Выберите машину</option>
+                                <option th:each="vehicle : ${freeVehicles}" th:value="${vehicle.id()}"
+                                        th:text="|${vehicle.name()}, ${vehicle.plateNumber()}|">Трактор 1</option>
+                            </select>
+                            <button class="link-button" type="submit">Привязать</button>
+                        </form>
+                    </th:block>
+                </td>
+                <td><span class="badge" th:classappend="${tracker.active()} ? 'badge-ok'"
+                          th:text="${tracker.active()} ? 'Включён' : 'Выключен'">Включён</span></td>
+                <td class="actions" th:if="${currentUser.admin()}">
+                    <form th:action="@{/trackers/{id}/rotate-key(id=${tracker.id()})}" method="post"
+                          onsubmit="return confirm('Выдать новый ключ? Старый перестанет работать сразу.')">
+                        <button class="link-button" type="submit">Новый ключ</button>
+                    </form>
+                    <form th:action="@{/trackers/{id}/status(id=${tracker.id()})}" method="post">
+                        <input type="hidden" name="active" th:value="${!tracker.active()}">
+                        <button class="link-button" type="submit"
+                                th:text="${tracker.active()} ? 'Выключить' : 'Включить'">Выключить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

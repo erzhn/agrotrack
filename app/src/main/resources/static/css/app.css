@@ -88,3 +88,50 @@ input {
 
 .message { padding: 10px 12px; background: var(--page); border-radius: 6px; }
 .message-error { color: var(--error); background: var(--error-bg); }
+.message-ok { color: var(--accent-dark); background: #e4f1e8; }
+.message-warning { color: #6b4700; background: #fdf1d8; }
+
+a { color: var(--accent); }
+
+.title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 16px; }
+.title-row h1 { margin: 0; }
+.content-narrow { max-width: 560px; }
+
+.search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 16px; }
+.search input[type="search"] { width: 280px; max-width: 100%; margin: 0; padding: 6px 12px; }
+
+select {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    color: inherit;
+    font: inherit;
+    background: var(--card);
+    border: 1px solid #aab7ae;
+    border-radius: 6px;
+}
+
+.field-error { margin: -10px 0 16px; color: var(--error); font-size: 14px; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.form-actions .button-quiet { padding: 10px 16px; }
+
+.table-box { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+.number { text-align: right; font-variant-numeric: tabular-nums; }
+
+.actions { text-align: right; white-space: nowrap; }
+.actions form { display: inline; margin-left: 16px; }
+.inline-form { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; }
+.inline-form select { width: auto; margin: 0; padding: 4px 8px; }
+
+.link-button { padding: 0; color: var(--accent); font: inherit; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+
+.badge { display: inline-block; padding: 2px 10px; font-size: 14px; white-space: nowrap; background: var(--page); border: 1px solid var(--line); border-radius: 999px; }
+.badge-ok { color: var(--accent-dark); background: #e4f1e8; border-color: #bcdcc7; }
+
+.secret { display: block; margin-bottom: 16px; padding: 12px; overflow-wrap: anywhere; font-size: 15px; background: var(--page); border: 1px solid var(--line); border-radius: 6px; user-select: all; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

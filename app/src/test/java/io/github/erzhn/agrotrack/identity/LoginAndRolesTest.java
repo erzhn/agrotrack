@@ -55,27 +55,27 @@ class LoginAndRolesTest {
     void adminOpensAdminPage() throws Exception {
         MockHttpSession session = logIn("admin", "admin-test-password");
 
-        mvc.perform(get("/admin").session(session))
+        mvc.perform(get("/vehicles/new").session(session))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Администрирование")));
+                .andExpect(content().string(containsString("Новая машина")));
     }
 
     @Test
     void dispatcherIsForbiddenToOpenAdminPage() throws Exception {
         MockHttpSession session = logIn("dispatcher", "dispatcher-test-password");
 
-        mvc.perform(get("/admin").session(session))
+        mvc.perform(get("/vehicles/new").session(session))
                 .andExpect(status().isForbidden());
     }
 
     @Test
-    void dispatcherDoesNotSeeAdminLink() throws Exception {
+    void dispatcherDoesNotSeeAdminButtons() throws Exception {
         MockHttpSession session = logIn("dispatcher", "dispatcher-test-password");
 
-        mvc.perform(get("/").session(session))
+        mvc.perform(get("/vehicles").session(session))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Диспетчер")))
-                .andExpect(content().string(not(containsString("Администрирование"))));
+                .andExpect(content().string(not(containsString("Добавить машину"))));
     }
 
     @Test

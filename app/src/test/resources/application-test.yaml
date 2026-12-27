@@ -1,0 +1,9 @@
+# Учётные записи только для тестов, к настоящим паролям отношения не имеют.
+agrotrack:
+  users:
+    admin:
+      login: admin
+      password: admin-test-password
+    dispatcher:
+      login: dispatcher
+      password: dispatcher-test-password

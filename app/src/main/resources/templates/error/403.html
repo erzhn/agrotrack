@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Нет доступа')}">
+    <link rel="stylesheet" href="../../static/css/app.css">
+</head>
+<body class="login-page">
+<main class="card login-card">
+    <h1>Нет доступа</h1>
+    <p class="muted">Этот раздел открыт только администратору.</p>
+    <a class="button" th:href="@{/}">Вернуться на карту</a>
+</main>
+</body>
+</html>

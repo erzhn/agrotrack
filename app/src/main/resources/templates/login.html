@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Вход')}">
+    <link rel="stylesheet" href="../static/css/app.css">
+</head>
+<body class="login-page">
+<main class="card login-card">
+    <h1>AgroTrack</h1>
+    <p class="muted">Мониторинг сельхозтехники</p>
+
+    <p th:if="${param.error}" class="message message-error" role="alert">Неверный логин или пароль</p>
+    <p th:if="${param.logout}" class="message" role="status">Вы вышли из системы</p>
+
+    <form th:action="@{/login}" method="post">
+        <label for="username">Логин</label>
+        <input id="username" name="username" autocomplete="username" required autofocus>
+
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <button class="button" type="submit">Войти</button>
+    </form>
+</main>
+</body>
+</html>

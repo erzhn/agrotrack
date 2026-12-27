@@ -1,0 +1,43 @@
+name: agrotrack
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Заполните DB_NAME в файле .env}
+      POSTGRES_USER: ${DB_USER:?Заполните DB_USER в файле .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Заполните DB_PASSWORD в файле .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1: во время первой инициализации база отвечает только через сокет,
+      # и без этого параметра проверка сработала бы слишком рано.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_LOGIN: ${ADMIN_LOGIN:?Заполните ADMIN_LOGIN в файле .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Заполните ADMIN_PASSWORD в файле .env}
+      DISPATCHER_LOGIN: ${DISPATCHER_LOGIN:?Заполните DISPATCHER_LOGIN в файле .env}
+      DISPATCHER_PASSWORD: ${DISPATCHER_PASSWORD:?Заполните DISPATCHER_PASSWORD в файле .env}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

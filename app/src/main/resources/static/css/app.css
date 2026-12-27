@@ -1,0 +1,90 @@
+:root {
+    --ink: #1d2a22;
+    --muted: #5b6a61;
+    --line: #d5ddd7;
+    --page: #f3f6f3;
+    --card: #ffffff;
+    --accent: #1f6b3f;
+    --accent-dark: #17522f;
+    --error: #a3271f;
+    --error-bg: #fcecea;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--page);
+    font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+h1 { margin: 0 0 16px; font-size: 24px; line-height: 1.25; }
+h2 { margin: 0 0 4px; font-size: 18px; }
+p { margin: 0 0 16px; }
+.muted { color: var(--muted); }
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    padding: 12px 24px;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+}
+
+.brand { color: var(--accent); font-size: 18px; font-weight: 700; text-decoration: none; }
+
+.nav { display: flex; gap: 4px; }
+.nav a { padding: 6px 12px; color: var(--ink); border-radius: 6px; text-decoration: none; }
+.nav a:hover { background: var(--page); }
+.nav a[aria-current="page"] { background: var(--page); font-weight: 600; }
+
+.account { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.account small { display: block; color: var(--muted); line-height: 1.2; }
+
+.content { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+.card { padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.card > :last-child { margin-bottom: 0; }
+
+.login-page { display: grid; place-items: center; min-height: 100vh; padding: 16px; }
+.login-card { width: 100%; max-width: 380px; }
+.login-card h1 { margin-bottom: 4px; }
+
+label { display: block; margin-bottom: 4px; font-weight: 600; }
+
+input {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    color: inherit;
+    font: inherit;
+    border: 1px solid #aab7ae;
+    border-radius: 6px;
+}
+
+.button {
+    display: inline-block;
+    padding: 10px 16px;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.button:hover { background: var(--accent-dark); }
+.login-card form .button { width: 100%; }
+
+.button-quiet { padding: 6px 12px; color: var(--ink); background: transparent; border-color: var(--line); }
+.button-quiet:hover { background: var(--page); }
+
+:focus-visible { outline: 3px solid #7fb894; outline-offset: 2px; }
+
+.message { padding: 10px 12px; background: var(--page); border-radius: 6px; }
+.message-error { color: var(--error); background: var(--error-bg); }

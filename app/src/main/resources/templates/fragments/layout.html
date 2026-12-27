@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · AgroTrack'">AgroTrack</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="../../static/css/app.css">
+</head>
+<body>
+<header th:fragment="header(active)" class="header">
+    <a class="brand" th:href="@{/}">AgroTrack</a>
+    <nav class="nav" aria-label="Разделы">
+        <a th:href="@{/}" th:aria-current="${active == 'map'} ? 'page'">Карта</a>
+        <a th:if="${currentUser.admin()}" th:href="@{/admin}"
+           th:aria-current="${active == 'admin'} ? 'page'">Администрирование</a>
+    </nav>
+    <div class="account">
+        <span><b th:text="${currentUser.login()}">admin</b>
+            <small th:text="${currentUser.roleTitle()}">Администратор</small></span>
+        <form th:action="@{/logout}" method="post">
+            <button class="button button-quiet" type="submit">Выйти</button>
+        </form>
+    </div>
+</header>
+</body>
+</html>

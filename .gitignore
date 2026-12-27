@@ -1,0 +1,15 @@
+# Секреты
+.env
+
+# Сборка
+target/
+
+# IDE и ОС
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Журнал scripts/check.ps1
+check.log

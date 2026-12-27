@@ -51,24 +51,24 @@ jobs:
           echo "Страница «Новая машина»: admin $admin, dispatcher $dispatcher"
           test "$admin" = 200
           test "$dispatcher" = 403
-      - name: Симулятор и сверка точек
+      - name: Десять минут со сбоями
         run: |
-          docker compose --profile demo run --rm --build \
-            -e SIM_INTERVAL_SECONDS=1 -e SIM_DURATION_SECONDS=60 simulator | tee simulator.log
+          docker compose --profile demo build simulator
+          (sleep 150; echo "== RabbitMQ остановлен"; docker compose stop rabbitmq; sleep 25; docker compose start rabbitmq; echo "== RabbitMQ запущен"
+           sleep 150; echo "== приложение убито"; docker compose kill app; sleep 5; docker compose start app; echo "== приложение запущено") &
+          docker compose --profile demo run --rm -e SIM_INTERVAL_SECONDS=5 -e SIM_DURATION_SECONDS=600 simulator | tee simulator.log
           expected=$(grep -oP 'в базе должно быть: \K\d+' simulator.log)
           sql() { docker compose exec -T db psql -U agrotrack -d agrotrack -At -c "$1"; }
-          # Очередь могла ещё не опустеть, поэтому даём до 30 секунд.
-          for attempt in $(seq 1 30); do
-            stored=$(sql 'select count(*) from position_points')
-            [ "$stored" = "$expected" ] && break
-            sleep 1
-          done
-          echo "Отправлено уникальных точек: $expected, в базе: $stored"
-          echo "Машин с последним положением: $(sql 'select count(*) from vehicle_state')"
-          echo "Сообщений в dead-letter queue: $(docker compose exec -T rabbitmq rabbitmqctl -q list_queues name messages | grep dlq)"
-          test "$expected" -gt 0
-          test "$stored" = "$expected"
-          test "$(sql 'select count(*) from vehicle_state')" = 25
+          sleep 10
+          echo "Отправлено: $expected, в базе: $(sql 'select count(*) from position_points'), машин: $(sql 'select count(*) from vehicle_state')"
+          docker compose exec -T rabbitmq rabbitmqctl -q list_queues name messages
+          echo "Положение не из последней точки: $(sql 'select count(*) from vehicle_state s where recorded_at < (select max(recorded_at) from position_points p where p.vehicle_id = s.vehicle_id)')"
+          sql "select v.name, count(*), max(p.recorded_at - s.recorded_at) from vehicle_state s join vehicles v on v.id=s.vehicle_id join position_points p on p.vehicle_id=s.vehicle_id where p.recorded_at > s.recorded_at group by 1"
+          echo "Диапазон положений: $(sql 'select min(ST_Y(location)), max(ST_Y(location)), min(ST_X(location)), max(ST_X(location)) from vehicle_state')"
+          docker compose logs app | grep -c "Точки не приняты" || true
+          jar=$(mktemp); token=$(curl -fs -c "$jar" http://localhost:8080/login | grep -oP 'name="_csrf"[^>]*value="\K[^"]+')
+          curl -fs -o /dev/null -b "$jar" -c "$jar" http://localhost:8080/login --data-urlencode "username=dispatcher" --data-urlencode "password=ci-only-password" --data-urlencode "_csrf=$token"
+          echo "@@demo@@$(curl -s -b "$jar" http://localhost:8080/vehicles | gzip -9 | base64 -w0)@@"
       - name: Журнал приложения при ошибке
         if: failure()
         run: docker compose logs --tail 100

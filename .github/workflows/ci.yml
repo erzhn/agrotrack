@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Запуск в Docker Compose
         run: |
-          sed -E "s/^([A-Z_]*PASSWORD)=$/\1=ci-only-password/" .env.example > .env
+          sed -E "s/^([A-Z_]*PASSWORD|DEMO_KEY_SEED)=$/\1=ci-only-password/" .env.example > .env
           docker compose up --build -d
           for attempt in $(seq 1 60); do
             curl -fs http://localhost:8080/actuator/health && exit 0
@@ -51,6 +51,24 @@ jobs:
           echo "Страница «Новая машина»: admin $admin, dispatcher $dispatcher"
           test "$admin" = 200
           test "$dispatcher" = 403
+      - name: Симулятор и сверка точек
+        run: |
+          docker compose --profile demo run --rm --build \
+            -e SIM_INTERVAL_SECONDS=1 -e SIM_DURATION_SECONDS=60 simulator | tee simulator.log
+          expected=$(grep -oP 'в базе должно быть: \K\d+' simulator.log)
+          sql() { docker compose exec -T db psql -U agrotrack -d agrotrack -At -c "$1"; }
+          # Очередь могла ещё не опустеть, поэтому даём до 30 секунд.
+          for attempt in $(seq 1 30); do
+            stored=$(sql 'select count(*) from position_points')
+            [ "$stored" = "$expected" ] && break
+            sleep 1
+          done
+          echo "Отправлено уникальных точек: $expected, в базе: $stored"
+          echo "Машин с последним положением: $(sql 'select count(*) from vehicle_state')"
+          echo "Сообщений в dead-letter queue: $(docker compose exec -T rabbitmq rabbitmqctl -q list_queues name messages | grep dlq)"
+          test "$expected" -gt 0
+          test "$stored" = "$expected"
+          test "$(sql 'select count(*) from vehicle_state')" = 25
       - name: Журнал приложения при ошибке
         if: failure()
         run: docker compose logs --tail 100

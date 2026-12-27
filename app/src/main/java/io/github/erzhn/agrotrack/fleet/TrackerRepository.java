@@ -10,6 +10,8 @@ interface TrackerRepository extends JpaRepository<Tracker, Long> {
 
     boolean existsBySerialNumber(String serialNumber);
 
+    Optional<Tracker> findBySerialNumber(String serialNumber);
+
     Optional<Tracker> findByKeyId(String keyId);
 
     Optional<Tracker> findByVehicleId(Long vehicleId);

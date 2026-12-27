@@ -92,8 +92,4 @@ class Vehicle {
     boolean isArchived() {
         return archived;
     }
-
-    VehicleStatus getStatus() {
-        return archived ? VehicleStatus.ARCHIVED : VehicleStatus.WAITING_FOR_DATA;
-    }
 }

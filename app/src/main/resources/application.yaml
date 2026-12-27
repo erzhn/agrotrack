@@ -16,6 +16,30 @@ spring:
     open-in-view: false
     properties:
       hibernate.jdbc.time_zone: UTC
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:agrotrack}
+    password: ${RABBITMQ_PASSWORD:}
+    connection-timeout: 5s
+    # Просим RabbitMQ подтверждать каждое сообщение и возвращать те, для которых нет очереди.
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        # Один обработчик: точки машины обрабатываются в том порядке, в каком пришли.
+        concurrency: 1
+        prefetch: 20
+        default-requeue-rejected: false
+        retry:
+          # Первая попытка и три повтора через 1, 2 и 4 секунды, потом dead-letter queue.
+          enabled: true
+          max-retries: 3
+          initial-interval: 1s
+          multiplier: 2
+          max-interval: 10s
 
 server:
   servlet:
@@ -24,6 +48,18 @@ server:
         same-site: lax
 
 agrotrack:
+  telemetry:
+    max-future: 2m
+    max-age: 30d
+    max-speed-kmh: 200
+    jump-speed-kmh: 150
+    confirm-timeout: 5s
+  status:
+    no-data-after: 5m
+    moving-from-kmh: 3
+  demo:
+    # Пусто: демо-режим выключен.
+    key-seed: ${DEMO_KEY_SEED:}
   # Двоеточие в ${ADMIN_LOGIN:} обязательно: без него пропущенная переменная
   # превратилась бы в логин с текстом «${ADMIN_LOGIN}» вместо ошибки при запуске.
   users:

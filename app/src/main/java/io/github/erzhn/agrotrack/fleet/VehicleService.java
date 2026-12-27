@@ -16,10 +16,15 @@ class VehicleService {
 
     private final VehicleRepository vehicles;
     private final TrackerRepository trackers;
+    private final VehicleActivitySource activities;
+    private final VehicleStatusRule statusRule;
 
-    VehicleService(VehicleRepository vehicles, TrackerRepository trackers) {
+    VehicleService(VehicleRepository vehicles, TrackerRepository trackers, VehicleActivitySource activities,
+            VehicleStatusRule statusRule) {
         this.vehicles = vehicles;
         this.trackers = trackers;
+        this.activities = activities;
+        this.statusRule = statusRule;
     }
 
     @Transactional(readOnly = true)
@@ -30,16 +35,12 @@ class VehicleService {
                 .filter(tracker -> tracker.getVehicle() != null)
                 .collect(Collectors.toMap(tracker -> tracker.getVehicle().getId(), Tracker::getSerialNumber));
 
-        return vehicles.search(archived, query).stream()
-                .map(vehicle -> VehicleView.of(vehicle, serialNumbers.get(vehicle.getId())))
-                .toList();
+        return toViews(vehicles.search(archived, query), serialNumbers);
     }
 
     @Transactional(readOnly = true)
     public List<VehicleView> findWithoutTracker() {
-        return vehicles.findWithoutTracker().stream()
-                .map(vehicle -> VehicleView.of(vehicle, null))
-                .toList();
+        return toViews(vehicles.findWithoutTracker(), Map.of());
     }
 
     @Transactional(readOnly = true)
@@ -69,6 +70,15 @@ class VehicleService {
         vehicle.archive();
     }
 
+    private List<VehicleView> toViews(List<Vehicle> found, Map<Long, String> serialNumbers) {
+        Map<Long, VehicleActivity> activity = activities.findAll();
+        return found.stream()
+                .map(vehicle -> VehicleView.of(vehicle,
+                        statusRule.of(vehicle.isArchived(), activity.get(vehicle.getId())),
+                        serialNumbers.get(vehicle.getId())))
+                .toList();
+    }
+
     private Vehicle getInUse(long id) {
         Vehicle vehicle = vehicles.findById(id)
                 .orElseThrow(() -> new NotFoundException("Машина не найдена"));
@@ -91,9 +101,9 @@ class VehicleService {
     private VehicleView save(Vehicle vehicle) {
         try {
             Vehicle saved = vehicles.saveAndFlush(vehicle);
-            String serialNumber = trackers.findByVehicleId(saved.getId())
-                    .map(Tracker::getSerialNumber).orElse(null);
-            return VehicleView.of(saved, serialNumber);
+            Map<Long, String> serialNumbers = trackers.findByVehicleId(saved.getId())
+                    .map(tracker -> Map.of(saved.getId(), tracker.getSerialNumber())).orElse(Map.of());
+            return toViews(List.of(saved), serialNumbers).getFirst();
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("plateNumber", "Такой госномер уже есть");
         }

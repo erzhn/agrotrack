@@ -4,9 +4,9 @@ package io.github.erzhn.agrotrack.fleet;
 public record VehicleView(long id, String name, VehicleType type, String plateNumber, int speedLimitKmh,
         VehicleStatus status, String trackerSerialNumber) {
 
-    static VehicleView of(Vehicle vehicle, String trackerSerialNumber) {
+    static VehicleView of(Vehicle vehicle, VehicleStatus status, String trackerSerialNumber) {
         return new VehicleView(vehicle.getId(), vehicle.getName(), vehicle.getType(), vehicle.getPlateNumber(),
-                vehicle.getSpeedLimitKmh(), vehicle.getStatus(), trackerSerialNumber);
+                vehicle.getSpeedLimitKmh(), status, trackerSerialNumber);
     }
 
     public boolean archived() {

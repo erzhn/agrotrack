@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
- * Тест, который поднимает всё приложение и настоящую базу в Docker.
+ * Тест, который поднимает всё приложение и настоящие базу и очередь в Docker.
  * Одинаковая настройка у всех тестов позволяет Spring запустить приложение один раз.
  */
 @Target(ElementType.TYPE)
@@ -19,6 +19,6 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(DatabaseContainerConfig.class)
+@Import(ContainersConfig.class)
 public @interface IntegrationTest {
 }

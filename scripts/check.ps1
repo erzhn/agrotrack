@@ -61,8 +61,26 @@ Say 'Docker работает.'
 Say ''
 Say '2/4. Файл .env'
 $envFile = Join-Path $root '.env'
+$secrets = 'DB_PASSWORD', 'RABBITMQ_PASSWORD', 'ADMIN_PASSWORD', 'DISPATCHER_PASSWORD', 'DEMO_KEY_SEED'
 if (Test-Path -LiteralPath $envFile) {
-    Say 'Файл .env уже есть, оставляю его без изменений.'
+    # Новые версии проекта добавляют переменные. Дописываем недостающие, остальное не трогаем.
+    $current = [System.IO.File]::ReadAllText($envFile)
+    $missing = @()
+    foreach ($line in [System.IO.File]::ReadAllLines((Join-Path $root '.env.example'))) {
+        if ($line -match '^([A-Z_]+)=(.*)$' -and $current -notmatch "(?m)^$($Matches[1])=") {
+            $null = $line -match '^([A-Z_]+)=(.*)$'
+            $value = $Matches[2]
+            if ($secrets -contains $Matches[1]) { $value = New-Password }
+            $missing += "$($Matches[1])=$value"
+        }
+    }
+    if ($missing.Count -gt 0) {
+        $text = $current.TrimEnd() + "`n" + ($missing -join "`n") + "`n"
+        [System.IO.File]::WriteAllText($envFile, $text, (New-Object System.Text.UTF8Encoding($false)))
+        Say "В .env добавлены новые переменные: $(($missing | ForEach-Object { $_.Split('=')[0] }) -join ', ')."
+    } else {
+        Say 'Файл .env уже есть, оставляю его без изменений.'
+    }
 } else {
     & docker volume inspect agrotrack_db-data 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) {
@@ -73,7 +91,7 @@ if (Test-Path -LiteralPath $envFile) {
     while (-not (Test-PortFree $port)) { $port++ }
 
     $text = [System.IO.File]::ReadAllText((Join-Path $root '.env.example'))
-    foreach ($name in 'DB_PASSWORD', 'ADMIN_PASSWORD', 'DISPATCHER_PASSWORD') {
+    foreach ($name in $secrets) {
         $text = $text -replace "(?m)^$name=[ \t]*(?=\r?$)", "$name=$(New-Password)"
     }
     $text = $text -replace '(?m)^DB_PORT=\d+', "DB_PORT=$port"
@@ -106,7 +124,7 @@ Say ''
 Say '4/4. Запуск приложения'
 $code = Invoke-Docker @('compose', 'up', '--build', '-d')
 if ($code -ne 0) {
-    Stop-Check 'Контейнеры не запустились. Частая причина: порт 8080 занят другой программой.'
+    Stop-Check 'Контейнеры не запустились. Частая причина: порт 8080, 5672 или 15672 занят другой программой.'
 }
 
 $ready = $false
@@ -128,5 +146,6 @@ Say 'ИТОГ: всё работает.'
 Say "Тесты: $tests"
 Say 'Адрес: http://localhost:8080'
 Say 'Логины и пароли лежат в файле .env.'
-Say 'Остановить: docker compose down'
+Say 'Показать 25 машин: docker compose --profile demo up --build'
+Say 'Остановить: docker compose --profile demo down'
 try { Start-Process 'http://localhost:8080' -ErrorAction Stop } catch { }

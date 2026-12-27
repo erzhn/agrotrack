@@ -133,6 +133,8 @@ tbody tr:last-child td { border-bottom: 0; }
 .badge { display: inline-block; padding: 2px 10px; font-size: 14px; white-space: nowrap; background: var(--page); border: 1px solid var(--line); border-radius: 999px; }
 .badge-ok { color: var(--accent-dark); background: #e4f1e8; border-color: #bcdcc7; }
 
+.badge-error { color: var(--error); background: var(--error-bg); border-color: #efc4c0; }
+
 .secret { display: block; margin-bottom: 16px; padding: 12px; overflow-wrap: anywhere; font-size: 15px; background: var(--page); border: 1px solid var(--line); border-radius: 6px; user-select: all; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

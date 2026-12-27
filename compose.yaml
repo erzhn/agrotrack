@@ -19,6 +19,26 @@ services:
       timeout: 3s
       retries: 20
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    # RabbitMQ хранит данные в папке с именем узла: без постоянного имени очередь терялась бы.
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Заполните RABBITMQ_USER в файле .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Заполните RABBITMQ_PASSWORD в файле .env}
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      # Консоль в браузере
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - queue-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+
   app:
     build:
       context: .
@@ -29,6 +49,11 @@ services:
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      DEMO_KEY_SEED: ${DEMO_KEY_SEED:-}
       ADMIN_LOGIN: ${ADMIN_LOGIN:?Заполните ADMIN_LOGIN в файле .env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Заполните ADMIN_PASSWORD в файле .env}
       DISPATCHER_LOGIN: ${DISPATCHER_LOGIN:?Заполните DISPATCHER_LOGIN в файле .env}
@@ -38,6 +63,30 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      # В образе нет curl, поэтому просто проверяем, что порт открыт.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  # Запускается только с профилем demo: docker compose --profile demo up
+  simulator:
+    profiles: [demo]
+    build:
+      context: .
+      dockerfile: simulator/Dockerfile
+    environment:
+      TARGET_URL: http://app:8080
+      DEMO_KEY_SEED: ${DEMO_KEY_SEED:-}
+      SIM_INTERVAL_SECONDS: ${SIM_INTERVAL_SECONDS:-5}
+      SIM_DURATION_SECONDS: ${SIM_DURATION_SECONDS:-0}
+    depends_on:
+      app:
+        condition: service_healthy
 
 volumes:
   db-data:
+  queue-data:

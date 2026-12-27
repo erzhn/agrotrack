@@ -44,7 +44,7 @@
                 <td th:text="${vehicle.type().title}">Трактор</td>
                 <td th:text="${vehicle.plateNumber()}">01KG001AAA</td>
                 <td class="number" th:text="${vehicle.speedLimitKmh()}">40</td>
-                <td th:text="${vehicle.trackerSerialNumber()} ?: 'Нет'">SN-1</td>
+                <td class="nowrap" th:text="${vehicle.trackerSerialNumber()} ?: 'Нет'">SN-1</td>
                 <td><span class="badge" th:text="${vehicle.status().title}">Ожидает данных</span></td>
                 <td class="actions" th:if="${currentUser.admin() and !archived}">
                     <a th:href="@{/vehicles/{id}/edit(id=${vehicle.id()})}">Изменить</a>
